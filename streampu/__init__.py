@@ -79,7 +79,7 @@ from ._initializer import initializer
 # Proxies for min and max
 from ._minmax import max, min
 from ._module import Module
-from ._pipeline import Pipeline
+from ._pipeline import Pipeline, PipelineBuilder, Stage, pipeline, stage
 from ._probe import (
     AProbe,
     Probe_latency,
