@@ -2,6 +2,7 @@
 
 
 #include "wrapper/Common/pybind11_common.h"
+#include "wrapper/Common/Tools/python_codelet.hpp"
 
 #include <chrono>
 #include <functional>
@@ -17,7 +18,9 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
 {
   auto sys = py::module::import("sys");
   auto pipeline_class =
-    py::class_<spu::runtime::Pipeline, spu::tools::Interface_get_set_n_frames>(scope, "_Pipeline", R"pbdoc(
+    py::class_<spu::runtime::Pipeline,
+               spu::tools::Interface_get_set_n_frames,
+               pyspu::wrapper::Gil_released_holder<spu::runtime::Pipeline>>(scope, "_Pipeline", R"pbdoc(
         C++ pipeline of StreamPU: a graph split into stages that run concurrently.
 
         Each stage is a sequence with its own number of threads; consecutive stages exchange
@@ -35,15 +38,15 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
                             const std::vector<bool> thread_pinning,
                             const std::vector<std::vector<size_t>> puids)
                          {
-                             return std::unique_ptr<spu::runtime::Pipeline>(
-                               new spu::runtime::Pipeline(firsts,
-                                                          lasts,
-                                                          sep_stages,
-                                                          n_threads,
-                                                          synchro_buffer_sizes,
-                                                          synchro_active_waiting,
-                                                          thread_pinning,
-                                                          puids));
+                             // owned by the holder of the class (`Gil_released_holder`)
+                             return new spu::runtime::Pipeline(firsts,
+                                                               lasts,
+                                                               sep_stages,
+                                                               n_threads,
+                                                               synchro_buffer_sizes,
+                                                               synchro_active_waiting,
+                                                               thread_pinning,
+                                                               puids);
                          }),
                        "firsts"_a,
                        "lasts"_a,
@@ -71,7 +74,10 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
             puids (list[list[int]]): processing units of the threads of each stage
     )pbdoc",
                        py::return_value_policy::take_ownership);
-    pipeline_class.def("get_original_modules", &spu::runtime::Pipeline::get_original_modules,
+    // keep_alive<1, 0>: the original modules must outlive the C++ pipeline, whose destructor
+    // deallocates their buffers and unbinds the adaptors.
+    pipeline_class.def("get_original_modules", &spu::runtime::Pipeline::get_original_modules, py::return_value_policy::reference,
+                       py::keep_alive<1, 0>(),
                        "Return the modules created by the user, one list per stage (without the clones and adaptors).");
 
     pipeline_class.def("exec",
@@ -93,11 +99,11 @@ pyspu::wrapper::wrap_pipeline(py::handle scope)
             file_name (str): path of the DOT file to write
     )pbdoc");
 
-    pipeline_class.def("get_modules_per_threads", &spu::runtime::Pipeline::get_modules_per_threads, "Return the modules of each thread, for all the stages.");
-    pipeline_class.def("get_modules_per_types", &spu::runtime::Pipeline::get_modules_per_types, "Return the modules grouped by type, for all the stages.");
-    pipeline_class.def("get_tasks_per_types", &spu::runtime::Pipeline::get_tasks_per_types, "Return the tasks grouped by type, for all the stages.");
-    pipeline_class.def("get_tasks_per_threads", &spu::runtime::Pipeline::get_tasks_per_threads, "Return the tasks of each thread, for all the stages.");
-    pipeline_class.def("__getitem__", &spu::runtime::Pipeline::operator[], py::is_operator());
+    pipeline_class.def("get_modules_per_threads", &spu::runtime::Pipeline::get_modules_per_threads, py::return_value_policy::reference, "Return the modules of each thread, for all the stages.");
+    pipeline_class.def("get_modules_per_types", &spu::runtime::Pipeline::get_modules_per_types, py::return_value_policy::reference, "Return the modules grouped by type, for all the stages.");
+    pipeline_class.def("get_tasks_per_types", &spu::runtime::Pipeline::get_tasks_per_types, py::return_value_policy::reference, "Return the tasks grouped by type, for all the stages.");
+    pipeline_class.def("get_tasks_per_threads", &spu::runtime::Pipeline::get_tasks_per_threads, py::return_value_policy::reference, "Return the tasks of each thread, for all the stages.");
+    pipeline_class.def("__getitem__", &spu::runtime::Pipeline::operator[], py::return_value_policy::reference, py::is_operator());
     pipeline_class.def("bind_adaptors", &spu::runtime::Pipeline::bind_adaptors, "Bind the adaptors that connect the stages (done when the pipeline is built).");
     pipeline_class.def("unbind_adaptors", &spu::runtime::Pipeline::unbind_adaptors, "Unbind the adaptors and restore the original bindings of the tasks.");
     pipeline_class.def("is_bound_adaptors", &spu::runtime::Pipeline::is_bound_adaptors, "Return True if the adaptors are bound.");
