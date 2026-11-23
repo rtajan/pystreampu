@@ -3,7 +3,7 @@ import streampu._ext
 from streampu._ext import int32
 
 
-def incrementer(n_elmts: int, ns: int = 0, dtype: streampu._ext.dtype = int32):
+def incrementer(n_elmts: int, ns: int = 0, dtype: streampu._ext.dtype = int32) -> streampu._ext.core.Module:
     """Build an Incrementer.
 
     Args:

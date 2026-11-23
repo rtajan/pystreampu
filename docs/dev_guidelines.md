@@ -55,6 +55,10 @@ scripts/generate_stubs.sh
 ```
 
 The CI job `stubs` checks that they are up to date.
+The package includes `py.typed` so that type checkers and IDEs use these stubs in
+installed wheels. Task and socket names added dynamically at runtime cannot in general
+be suggested by static completion; use the documented names or `dir(module)` and
+`dir(task)` to discover them.
 
 ## Building and publishing the wheels
 

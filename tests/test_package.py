@@ -1,6 +1,7 @@
 """Test some package level functionality."""
 
 import os
+from pathlib import Path
 
 import streampu as spu
 
@@ -23,6 +24,12 @@ def test_version():
     assert version is not None
     assert isinstance(version, str)
     assert len(version) > 0
+
+
+def test_installed_typing_files():
+    package_dir = Path(spu.__file__).parent
+    assert (package_dir / "py.typed").is_file()
+    assert (package_dir / "_ext" / "core.pyi").is_file()
 
 
 if __name__ == "__main__":

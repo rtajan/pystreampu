@@ -9,4 +9,4 @@ import numpy as np
 
 from ._ext.core import Socket
 
-SocketLike = Union[Socket, np.array, list]
+SocketLike = Union[Socket, np.ndarray, np.integer, np.floating, int, float, list]
