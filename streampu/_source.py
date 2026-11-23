@@ -3,7 +3,7 @@ import streampu._ext
 from streampu._ext import int16
 
 
-def source_random(max_data_size: int, seed: int = 0, dtype: streampu._ext.dtype = int16):
+def source_random(max_data_size: int, seed: int = 0, dtype: streampu._ext.dtype = int16) -> streampu._ext.sfl.Stateful:
     """Build a new Source_random.
 
     Args:
@@ -30,7 +30,7 @@ def source_user_binary(
     auto_reset: bool = True,
     fifo_mode: bool = False,
     dtype: streampu._ext.dtype = int16,
-):
+) -> streampu._ext.sfl.Stateful:
     """Build a new Source_user_binary.
 
     Args:
@@ -58,7 +58,7 @@ def source_user(
     auto_reset: bool = True,
     start_idx: int = 0,
     dtype: streampu._ext.dtype = int16,
-):
+) -> streampu._ext.sfl.Stateful:
     """Build a new Source_user.
 
     Args:

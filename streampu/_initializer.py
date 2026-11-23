@@ -3,7 +3,7 @@ import streampu._ext
 from streampu._ext import int32
 
 
-def initializer(n_elmts: int, dtype: streampu._ext.dtype = int32):
+def initializer(n_elmts: int, dtype: streampu._ext.dtype = int32) -> streampu._ext.core.Module:
     """Build an Initializer.
 
     Args:

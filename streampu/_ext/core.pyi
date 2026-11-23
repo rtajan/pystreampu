@@ -3,6 +3,8 @@ from __future__ import annotations
 import collections.abc
 import typing
 
+import numpy
+
 import streampu._ext.interfaces
 import streampu._ext.terminal
 from streampu._typing import SocketLike
@@ -22,9 +24,9 @@ class Module(streampu._ext.interfaces.Interface_clone, streampu._ext.interfaces.
     """
 
     def __call__(
-        self, *args: tuple[SocketLike], raw_data: bool = False, **kwargs: dict[str, SocketLike]
-    ) -> Socket | tuple[Socket] | None: ...
-    def __getattr__(self, attr: str) -> Task | Socket:
+        self, *args: SocketLike, raw_data: bool = False, **kwargs: SocketLike
+    ) -> Socket | tuple[Socket, ...] | None: ...
+    def __getattr__(self, attr: str) -> Task:
         """
         Overload __getattr__ of streampu._ext.core.Module.
 
@@ -719,7 +721,7 @@ class Socket(streampu._ext.interfaces.Interface_reset):
         Binds the socket to the numpy array 'array' data.
         """
 
-    def astype(self, output_dtype: numpy.dtype[typing.Any]) -> Socket:
+    def astype(self, output_dtype: streampu._ext.dtype) -> Socket:
         """
         Cast socket to dtype.
 
@@ -782,9 +784,15 @@ class Socket(streampu._ext.interfaces.Interface_reset):
         """
 
     @property
-    def dtype(self) -> ...:
+    def dtype(self) -> streampu._ext.dtype:
         """
         Data type.
+        """
+
+    @property
+    def memoryview(self) -> memoryview:
+        """
+        1D memoryview (without copy) of the elements of the current wave.
         """
 
     @property
@@ -806,7 +814,7 @@ class Socket(streampu._ext.interfaces.Interface_reset):
         """
 
     @property
-    def task(self) -> ...:
+    def task(self) -> Task:
         """
         Task owning the socket.
         """
@@ -870,14 +878,16 @@ class Task:
 
     call_auto_exec: typing.ClassVar[bool] = True
     def __call__(
-        self, *args: tuple[SocketLike], raw_data=False, auto_exec=True, **kwargs: dict[str, SocketLike]
-    ) -> Socket | tuple[Socket] | None: ...
-    def __getattr__(self, attr: str) -> tuple | Socket | None:
+        self, *args: SocketLike, raw_data=False, auto_exec=True, **kwargs: SocketLike
+    ) -> Socket | tuple[Socket, ...] | None: ...
+    def __getattr__(self, attr: str) -> Socket:
         """
         Overload __getattr__ of streampu._ext.core.Task.
 
-        task[socket_name] will return the socket named `socket_name`
-        of the task.
+        task.<socket_name> returns the socket named `socket_name` of the task.
+        Note: `Task.__getitem__` (and `Codelet_call_cache::init`) caches the resolved `Socket`
+        in `self.__dict__[attr]`, so subsequent `task.<socket_name>` accesses hit `self.__dict__`
+        directly in C without calling `__getattr__`.
 
         Args:
             self (Task): A Task
@@ -888,7 +898,7 @@ class Task:
 
         """
 
-    def __getitem__(self, arg0: str) -> typing.Any: ...
+    def __getitem__(self, arg0: str) -> Socket: ...
     def __setattr__(self, attr: str, value: typing.Any) -> tuple | Socket | None:
         """
         Overload __setattr__ of streampu._ext.core.Task.
@@ -1060,7 +1070,7 @@ class Task:
         """
 
     @property
-    def module(self) -> ...:
+    def module(self) -> Module:
         """
         Module that owns the task.
         """
