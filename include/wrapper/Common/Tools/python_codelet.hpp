@@ -256,6 +256,22 @@ struct Codelet_call_cache
 // 3. Uses PEP 590 `PyObject_Vectorcall` with a pre-populated `PyObject* args[3]` array (reusing
 //    the cached `PyLong(0)` when `frame_id == 0`), and checks `res == cache.zero_py.ptr()` by
 //    pointer identity before falling back to `PyLong_AsLong`.
+// The Python error of a codelet, thrown back to StreamPU. A codelet that raised `ProcessingAborted` (for example with
+// `Task.abort_processing`) aborts the frame as a C++ codelet does: StreamPU catches `tools::processing_aborted`, not a
+// Python error. Called with the GIL held, right after the call that failed.
+[[noreturn]] inline void
+throw_codelet_error()
+{
+    namespace py = pybind11;
+    py::error_already_set err; // fetches (and clears) the Python error
+    // looked up once; two threads may both look it up (under the GIL), which is harmless
+    static PyObject* aborted = nullptr;
+    if (aborted == nullptr)
+        aborted = py::object(py::module_::import("streampu._ext.exceptions").attr("ProcessingAborted")).release().ptr();
+    if (err.matches(aborted)) throw spu::tools::processing_aborted();
+    throw err;
+}
+
 inline std::function<int(spu::module::Module&, spu::runtime::Task&, const size_t)>
 python_codelet(const pybind11::function& codelet)
 {
@@ -294,7 +310,7 @@ python_codelet(const pybind11::function& codelet)
             Py_DECREF(frame_py);
         }
         if (res == nullptr)
-            throw py::error_already_set();
+            throw_codelet_error();
 
         if (res == cache.zero_py.ptr())
         {
@@ -305,7 +321,7 @@ python_codelet(const pybind11::function& codelet)
         const long ret = PyLong_AsLong(res);
         Py_DECREF(res);
         if (ret == -1 && PyErr_Occurred())
-            throw py::error_already_set();
+            throw_codelet_error();
         return static_cast<int>(ret);
     };
 }
