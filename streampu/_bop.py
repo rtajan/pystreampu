@@ -185,9 +185,8 @@ def add(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out (Socket): out[i] = s_0[i] + s_1[i]
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.ADD, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.ADD, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def sub(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -202,9 +201,8 @@ def sub(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out (Socket): z[i] = s_0[i] - s_1[i]
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.SUB, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.SUB, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def mul(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -219,9 +217,8 @@ def mul(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out (Socket): z[i] = s_0[i] * s_1[i]
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.MUL, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.MUL, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def div(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -236,9 +233,8 @@ def div(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out (Socket): z[i] = s_0[i] / s_1[i]
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.DIV, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.DIV, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def greater_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -253,9 +249,8 @@ def greater_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) 
     Returns:
         out (Socket): z[i] = (s_0[i] >= s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.GE, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.GE, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def greater(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -270,9 +265,8 @@ def greater(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Soc
     Returns:
         out (Socket): z[i] = (s_0[i] > s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.GT, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.GT, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -287,9 +281,8 @@ def equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socke
     Returns:
         out (Socket): z[i] = (s_0[i] == s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.EQ, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.EQ, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def not_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -304,9 +297,8 @@ def not_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> S
     Returns:
         out (Socket): z[i] = (s_0[i] != s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.NE, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.NE, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def less_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -321,9 +313,8 @@ def less_equal(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> 
     Returns:
         out (Socket): z[i] = (s_0[i] <= s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.LE, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.LE, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def less(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -338,9 +329,8 @@ def less(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket
     Returns:
         out (Socket): z[i] = (s_0[i] < s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.LT, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.LT, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def bitwise_and(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -355,9 +345,8 @@ def bitwise_and(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) ->
     Returns:
         out(Socket): z[i] = (s_0[i] & s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.AND, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.AND, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def bitwise_or(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -372,9 +361,8 @@ def bitwise_or(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> 
     Returns:
         out(Socket): z[i] = (s_0[i] | s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.OR, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.OR, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def bitwise_xor(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -389,9 +377,8 @@ def bitwise_xor(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) ->
     Returns:
         out(Socket): out[i] = (s_0[i] ^ s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.XOR, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.XOR, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def min(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -406,9 +393,8 @@ def min(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out(Socket): out[i] = min(s_0[i], s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.MIN, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.MIN, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 def max(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
@@ -423,9 +409,8 @@ def max(s_0: SocketLike, s_1: SocketLike, output_dtype: dtype = None) -> Socket:
     Returns:
         out(Socket): out[i] = max(s_0[i], s_1[i])
     """
-    if not output_dtype:
-        output_dtype = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
-    return bop(BType.MAX, array(s_0, dtype=output_dtype), array(s_1, dtype=output_dtype), output_dtype=output_dtype)
+    common = _best_common_dtype(_best_dtype(s_0), _best_dtype(s_1))
+    return bop(BType.MAX, array(s_0, dtype=common), array(s_1, dtype=common), output_dtype=output_dtype or common)
 
 
 __all__ = [
