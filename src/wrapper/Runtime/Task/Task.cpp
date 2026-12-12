@@ -57,6 +57,10 @@ pyspu::wrapper::wrap_task(py::handle scope)
       .value("UNKNOWN", status_t::UNKNOWN, "Unknown code");
 
     py_task.def_property_readonly("name", &spu::runtime::Task::get_name, "Name of the task.");
+    py_task.def_property("doc",
+                         &spu::runtime::Task::get_doc,
+                         &spu::runtime::Task::set_doc,
+                         "Description of the task (empty when not given), shown by `spu.help`.");
     py_task.def_property_readonly("sockets",
                                   [](spu::runtime::Task& t)
                                   {

@@ -29,7 +29,22 @@ spu.help(obj, verbose=False)
 ```
 
 Print the tasks and sockets of a module (`obj` is a `Module`), the sockets of a task
-(`obj` is a `Task`) or the description of a socket (`obj` is a `Socket`).
+(`obj` is a `Task`) or the description of a socket (`obj` is a `Socket`): for each, its
+description (`doc`, when given), then the direction, type and number of elements per
+frame of each socket. With `verbose=True`, it also prints the `status` socket of each
+task and the addresses.
+
+```python
+>>> spu.help(mdl)
+Module Scaler  (Module, n_frames = 1)
+  Multiplies a signal by 2.
+
+  scale  (replicable)
+    y = 2 * x
+    direction  socket  type        description
+    in         x       float32[8]  signal to scale
+    out        y       float32[8]  scaled signal
+```
 
 ::: streampu._ext.Signal_handler
 

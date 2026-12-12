@@ -80,6 +80,14 @@ class Module(streampu._ext.interfaces.Interface_clone, streampu._ext.interfaces.
         """
 
     @property
+    def doc(self) -> str:
+        """
+        Description of the module (empty when not given), shown by `spu.help`.
+        """
+
+    @doc.setter
+    def doc(self, arg1: str) -> None: ...
+    @property
     def name(self) -> str:
         """
         Name of the module (can be changed, e.g. to tell modules apart in the statistics).
@@ -784,6 +792,14 @@ class Socket(streampu._ext.interfaces.Interface_reset):
         """
 
     @property
+    def doc(self) -> str:
+        """
+        Description of the socket (empty when not given), shown by `spu.help`.
+        """
+
+    @doc.setter
+    def doc(self, arg1: str) -> None: ...
+    @property
     def dtype(self) -> streampu._ext.dtype:
         """
         Data type.
@@ -1037,6 +1053,14 @@ class Task:
 
     @debug.setter
     def debug(self, arg1: bool) -> None: ...
+    @property
+    def doc(self) -> str:
+        """
+        Description of the task (empty when not given), shown by `spu.help`.
+        """
+
+    @doc.setter
+    def doc(self, arg1: str) -> None: ...
     @property
     def fast(self) -> bool:
         """

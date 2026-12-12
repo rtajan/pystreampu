@@ -51,6 +51,11 @@ auto py_module_class = py::class_<Module, spu::tools::Interface_clone, spu::tool
       &Module::set_custom_name,
       R"pbdoc(Name of the module (can be changed, e.g. to tell modules apart in the statistics).)pbdoc");
 
+    py_module_class.def_property("doc",
+                                 &Module::get_doc,
+                                 &Module::set_doc,
+                                 R"pbdoc(Description of the module (empty when not given), shown by `spu.help`.)pbdoc");
+
     py_module_class.def(
       "__getitem__",
       [](Module& m, const std::string& key)
