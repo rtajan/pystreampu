@@ -16,15 +16,19 @@ import streampu as spu
 N = 8
 
 mdl = spu.Stateless()
-task = mdl.create_task("scale")
-mdl.create_socket_in(task, "x", N, spu.float32)
-mdl.create_socket_out(task, "y", N, spu.float32)
+mdl.name = "Scaler"
+mdl.doc = "Multiplies a signal by 2."
+task = mdl.create_task("scale", doc="y = 2 * x")
+mdl.create_socket_in(task, "x", N, spu.float32, doc="signal to scale")
+mdl.create_socket_out(task, "y", N, spu.float32, doc="scaled signal")
 ```
 
 - `create_task(name)` adds a task to the module and returns it;
 - `create_socket_in`, `create_socket_out` and `create_socket_fwd` add an input,
   output or forward socket to a task, given its name, its number of elements and its
-  data type.
+  data type;
+- `doc`, optional, describes the module, a task or a socket: `spu.help` prints it. It
+  can also be set later, with `mdl.doc`, `task.doc` or `task.x.doc`.
 
 ## Write the codelet
 
@@ -80,7 +84,19 @@ It can be combined with operators and other modules, and replayed by a sequence:
 >>> seq.exec_n_times(10)
 ```
 
-Use `spu.help(mdl)` to display its tasks and sockets.
+Use `spu.help(mdl)` to display its tasks and sockets, with their descriptions:
+
+```python
+>>> spu.help(mdl)
+Module Scaler  (Module, n_frames = 1)
+  Multiplies a signal by 2.
+
+  scale  (replicable)
+    y = 2 * x
+    direction  socket  type        description
+    in         x       float32[8]  signal to scale
+    out        y       float32[8]  scaled signal
+```
 
 ## Several threads
 

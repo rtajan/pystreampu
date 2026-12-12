@@ -484,5 +484,9 @@ pyspu::wrapper::wrap_socket(py::handle scope)
       "Binds the socket to the numpy array 'array' data.",
       "array"_a);
     py_socket.def_property_readonly("name", &spu::runtime::Socket::get_name, "Name of the socket in its task.");
+    py_socket.def_property("doc",
+                           &spu::runtime::Socket::get_doc,
+                           &spu::runtime::Socket::set_doc,
+                           "Description of the socket (empty when not given), shown by `spu.help`.");
     py_socket.def_property_readonly("direction", &spu::runtime::Socket::get_type, "Direction of the socket (`Socket.directions.IN`, `OUT` or `FWD`).");
 };

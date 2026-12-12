@@ -169,23 +169,23 @@ If you just want to get information about the tasks of one module, `spu` comes w
 
 ```python
 >>> spu.help(src)
-# module:
-# |- name: Source_random
-# |- short name: Source
-# |- n_frames: 1
-# |- tasks:
-# |  |- name: generate
-# |  |  |- sockets out:
-# |  |  |  |- out_data: { n_elts = 8, datatype = int64 }
-# |  |  |  |- out_count: { n_elts = 1, datatype = uint32 }
-# |  |  |  |- status: { n_elts = 1, datatype = int32 }
+Module Source_random  (n_frames = 1)
+
+  generate  (replicable)
+    direction  socket     type
+    out        out_data   int64[8]
+    out        out_count  uint32[1]
 ```
 
-Here we see that `src` has one task named `generate` that has 3 outputs:
+Here we see that `src` has one task named `generate` that has 2 outputs:
 
 - `out_data`: 8 elements of type `int64`
 - `out_count`: 1 element of type `uint32`
-- `status`: 1 element of type `int32`
+
+Every task also has a `status` output (1 element of type `int32`), shown by
+`spu.help(src, verbose=True)` with the addresses of the module, tasks and sockets.
+When a module, a task or a socket has a description (its `doc`), `spu.help` prints it
+under its name.
 
 ## What is a task?
 According to the StreamPU documentation, "a task represents the code executed by a node in the data flow graph".
@@ -220,11 +220,10 @@ A task can also be accessed as if it is a module attribute as follows
 To know the sockets of a task, we can simply use `spu.help`, but on a task.
 ```python
 >>> spu.help(src.generate)
-|- name: generate
-|  |- sockets out:
-|  |  |- out_data: { n_elts = 8, datatype = int64 }
-|  |  |- out_count: { n_elts = 1, datatype = uint32 }
-|  |  |- status: { n_elts = 1, datatype = int32 }
+Task Source_random.generate  (replicable)
+  direction  socket     type
+  out        out_data   int64[8]
+  out        out_count  uint32[1]
 ```
 
 ### How to access a socket of a task?

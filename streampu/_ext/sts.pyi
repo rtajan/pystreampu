@@ -56,9 +56,20 @@ class Stateless(streampu._ext.core.Module):
         name: str,
         n_elmts: typing.SupportsInt | typing.SupportsIndex,
         dtype: streampu._ext.dtype,
+        doc: str = "",
     ) -> int:
         """
         Create a new forward socket to a task.
+
+        Args:
+            task (Task): the task
+            name (str): name of the socket
+            n_elmts (int): number of elements per frame
+            dtype (dtype): type of the elements
+            doc (str): what the socket holds (meaning, unit, layout), shown by `spu.help`
+
+        Returns:
+            int: index of the socket in `task.sockets`.
         """
 
     def create_socket_in(
@@ -67,9 +78,20 @@ class Stateless(streampu._ext.core.Module):
         name: str,
         n_elmts: typing.SupportsInt | typing.SupportsIndex,
         dtype: streampu._ext.dtype,
+        doc: str = "",
     ) -> int:
         """
         Create a new input socket to a task.
+
+        Args:
+            task (Task): the task
+            name (str): name of the socket
+            n_elmts (int): number of elements per frame
+            dtype (dtype): type of the elements
+            doc (str): what the socket holds (meaning, unit, layout), shown by `spu.help`
+
+        Returns:
+            int: index of the socket in `task.sockets`.
         """
 
     def create_socket_out(
@@ -78,17 +100,29 @@ class Stateless(streampu._ext.core.Module):
         name: str,
         n_elmts: typing.SupportsInt | typing.SupportsIndex,
         dtype: streampu._ext.dtype,
+        doc: str = "",
     ) -> int:
         """
         Create a new output socket to a task.
+
+        Args:
+            task (Task): the task
+            name (str): name of the socket
+            n_elmts (int): number of elements per frame
+            dtype (dtype): type of the elements
+            doc (str): what the socket holds (meaning, unit, layout), shown by `spu.help`
+
+        Returns:
+            int: index of the socket in `task.sockets`.
         """
 
-    def create_task(self, name: str) -> streampu._ext.core.Task:
+    def create_task(self, name: str, doc: str = "") -> streampu._ext.core.Task:
         """
         Create a new task.
 
         Args:
             name (str): name of the task
+            doc (str): what the task does, shown by `spu.help`
 
         Returns:
             Task: newly created task.

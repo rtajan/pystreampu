@@ -70,7 +70,7 @@ A module is created by a factory function (`spu.incrementer`, `spu.source_random
 `spu.relayer`…) or by a class (`spu.Stateless`, your own C++ classes…). Its main
 attributes are `name`, `tasks` (list of its tasks) and `n_frames`. Its tasks are
 reached by name: `module["increment"]` or `module.increment`. `spu.help(module)`
-displays its tasks and their sockets.
+displays its tasks and their sockets, with their descriptions (`doc`) when they have one.
 
 Modules come in two kinds:
 
