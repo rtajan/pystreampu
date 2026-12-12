@@ -65,7 +65,15 @@ array([[6. , 3.5]], dtype=float32)
 ```
 
 Each operator also exists as a function, which accepts an `output_dtype` argument:
-`spu.add`, `spu.sub`, `spu.mul` and `spu.div`.
+`spu.add`, `spu.sub`, `spu.mul` and `spu.div`. As in numpy, the operation runs on the
+common dtype of the inputs, and only its result is converted to `output_dtype`: a comparison
+of floats given in `int32` compares the floats, not their truncated values.
+
+```python
+>>> x = spu.array([-0.5, 0.25, 2.5], dtype=spu.float32)
+>>> spu.greater(x, 0.0, output_dtype=spu.int32).numpy
+array([[0, 1, 1]], dtype=int32)
+```
 
 ## In-place operators
 
