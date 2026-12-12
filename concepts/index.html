@@ -1514,7 +1514,7 @@ execution (1 by default), which is set on the modules or on a whole sequence wit
 <code>spu.relayer</code>…) or by a class (<code>spu.Stateless</code>, your own C++ classes…). Its main
 attributes are <code>name</code>, <code>tasks</code> (list of its tasks) and <code>n_frames</code>. Its tasks are
 reached by name: <code>module["increment"]</code> or <code>module.increment</code>. <code>spu.help(module)</code>
-displays its tasks and their sockets.</p>
+displays its tasks and their sockets, with their descriptions (<code>doc</code>) when they have one.</p>
 <p>Modules come in two kinds:</p>
 <ul>
 <li><strong>stateful</strong> modules keep data between executions (a source that reads a file, a

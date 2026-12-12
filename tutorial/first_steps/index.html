@@ -1848,23 +1848,22 @@ The simpler one is by accessing its <code>tasks</code> attribute to get the list
 </span></code></pre></div></p>
 <p>If you just want to get information about the tasks of one module, <code>spu</code> comes with <code>spu.help</code></p>
 <div class="highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">spu</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># module:</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># |- name: Source_random</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># |- short name: Source</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># |- n_frames: 1</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="c1"># |- tasks:</span>
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># |  |- name: generate</span>
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="c1"># |  |  |- sockets out:</span>
-</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># |  |  |  |- out_data: { n_elts = 8, datatype = int64 }</span>
-</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># |  |  |  |- out_count: { n_elts = 1, datatype = uint32 }</span>
-</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="c1"># |  |  |  |- status: { n_elts = 1, datatype = int32 }</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">Module</span> <span class="n">Source_random</span>  <span class="p">(</span><span class="n">n_frames</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  <span class="n">generate</span>  <span class="p">(</span><span class="n">replicable</span><span class="p">)</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>    <span class="n">direction</span>  <span class="n">socket</span>     <span class="nb">type</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>    <span class="n">out</span>        <span class="n">out_data</span>   <span class="n">int64</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="n">out</span>        <span class="n">out_count</span>  <span class="n">uint32</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 </span></code></pre></div>
-<p>Here we see that <code>src</code> has one task named <code>generate</code> that has 3 outputs:</p>
+<p>Here we see that <code>src</code> has one task named <code>generate</code> that has 2 outputs:</p>
 <ul>
 <li><code>out_data</code>: 8 elements of type <code>int64</code></li>
 <li><code>out_count</code>: 1 element of type <code>uint32</code></li>
-<li><code>status</code>: 1 element of type <code>int32</code></li>
 </ul>
+<p>Every task also has a <code>status</code> output (1 element of type <code>int32</code>), shown by
+<code>spu.help(src, verbose=True)</code> with the addresses of the module, tasks and sockets.
+When a module, a task or a socket has a description (its <code>doc</code>), <code>spu.help</code> prints it
+under its name.</p>
 <h2 id="what-is-a-task">What is a task?<a class="headerlink" href="#what-is-a-task" title="Permanent link">&para;</a></h2>
 <p>According to the StreamPU documentation, "a task represents the code executed by a node in the data flow graph".</p>
 <h3 id="accessing-the-task-of-a-module">Accessing the task of a module<a class="headerlink" href="#accessing-the-task-of-a-module" title="Permanent link">&para;</a></h3>
@@ -1891,11 +1890,10 @@ The simpler one is by accessing its <code>tasks</code> attribute to get the list
 <h3 id="how-to-know-the-sockets-of-a-task">How to know the sockets of a task<a class="headerlink" href="#how-to-know-the-sockets-of-a-task" title="Permanent link">&para;</a></h3>
 <p>To know the sockets of a task, we can simply use <code>spu.help</code>, but on a task.
 <div class="highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">spu</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">generate</span><span class="p">)</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="o">|-</span> <span class="n">name</span><span class="p">:</span> <span class="n">generate</span>
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="o">|</span>  <span class="o">|-</span> <span class="n">sockets</span> <span class="n">out</span><span class="p">:</span>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="o">|</span>  <span class="o">|</span>  <span class="o">|-</span> <span class="n">out_data</span><span class="p">:</span> <span class="p">{</span> <span class="n">n_elts</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">datatype</span> <span class="o">=</span> <span class="n">int64</span> <span class="p">}</span>
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="o">|</span>  <span class="o">|</span>  <span class="o">|-</span> <span class="n">out_count</span><span class="p">:</span> <span class="p">{</span> <span class="n">n_elts</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">datatype</span> <span class="o">=</span> <span class="n">uint32</span> <span class="p">}</span>
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="o">|</span>  <span class="o">|</span>  <span class="o">|-</span> <span class="n">status</span><span class="p">:</span> <span class="p">{</span> <span class="n">n_elts</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="n">datatype</span> <span class="o">=</span> <span class="n">int32</span> <span class="p">}</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">Task</span> <span class="n">Source_random</span><span class="o">.</span><span class="n">generate</span>  <span class="p">(</span><span class="n">replicable</span><span class="p">)</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  <span class="n">direction</span>  <span class="n">socket</span>     <span class="nb">type</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  <span class="n">out</span>        <span class="n">out_data</span>   <span class="n">int64</span><span class="p">[</span><span class="mi">8</span><span class="p">]</span>
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  <span class="n">out</span>        <span class="n">out_count</span>  <span class="n">uint32</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 </span></code></pre></div></p>
 <h3 id="how-to-access-a-socket-of-a-task">How to access a socket of a task?<a class="headerlink" href="#how-to-access-a-socket-of-a-task" title="Permanent link">&para;</a></h3>
 <h4 id="using-the-sockets-attribute-of-a-task">Using the <code>sockets</code> attribute of a task<a class="headerlink" href="#using-the-sockets-attribute-of-a-task" title="Permanent link">&para;</a></h4>
