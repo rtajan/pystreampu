@@ -1,5 +1,7 @@
 """Pipeline.exec with stop conditions: a pipeline whose source is never done stops when a condition says so."""
 
+import subprocess
+import sys
 import threading
 
 import numpy as np
@@ -64,3 +66,41 @@ def test_exec_wrong_number_of_conditions():
     pip, _ = _chain()
     with pytest.raises(Exception, match="stop_conditions.size"):
         pip.exec([lambda: True, lambda: True])
+
+
+_SLOW_FIRST_THREAD = """
+import threading, time
+import streampu as sp
+
+ini = sp.initializer(16, dtype=sp.int32)
+inc = sp.incrementer(16, dtype=sp.int32)
+fin = sp.finalizer(16, dtype=sp.int32)
+with sp.pipeline(buffer_size=4) as pip:
+    with sp.stage():
+        x = ini.initialize()
+    with sp.stage(n_threads={n_threads}):
+        fin.finalize(inc.increment(x))
+
+main = threading.main_thread().ident
+for _ in range(20):
+    calls = []
+
+    def stop():
+        if threading.get_ident() == main:
+            time.sleep(1e-4)  # the thread that runs `exec` is the slowest of the last stage
+        calls.append(1)
+        return len(calls) >= 50
+
+    pip.exec(stop)
+print("stopped")
+"""
+
+
+@pytest.mark.parametrize("n_threads", [1, 2, 3])
+def test_exec_stops_a_last_stage_of_several_threads(n_threads):
+    # The source sends the frames to the threads of the last stage in turn: when the slowest one stops, the source
+    # blocks on its full channel, and the other threads have to stop instead of waiting for their next frame.
+    code = _SLOW_FIRST_THREAD.format(n_threads=n_threads)
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "stopped"
