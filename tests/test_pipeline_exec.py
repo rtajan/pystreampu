@@ -97,10 +97,12 @@ print("stopped")
 
 
 @pytest.mark.parametrize("n_threads", [1, 2, 3])
-def test_exec_stops_a_last_stage_of_several_threads(n_threads):
+def test_exec_stops_a_last_stage_of_several_threads(n_threads, tmp_path):
     # The source sends the frames to the threads of the last stage in turn: when the slowest one stops, the source
     # blocks on its full channel, and the other threads have to stop instead of waiting for their next frame.
     code = _SLOW_FIRST_THREAD.format(n_threads=n_threads)
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    # run from another folder: from the root of the repository, `import streampu` would load the sources, which do
+    # not contain the compiled extension
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, cwd=tmp_path)
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "stopped"
